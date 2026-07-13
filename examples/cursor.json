@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "askmarcel": {
+      "url": "https://mcp.askmarcel.app",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}

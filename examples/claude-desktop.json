@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "askmarcel": {
+      "type": "streamable-http",
+      "url": "https://mcp.askmarcel.app",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}
