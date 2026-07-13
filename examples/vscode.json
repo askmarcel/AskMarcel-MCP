@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "askmarcel": {
+      "type": "http",
+      "url": "https://mcp.askmarcel.app",
+      "headers": {
+        "Authorization": "Bearer ${input:askmarcel_api_key}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "id": "askmarcel_api_key",
+      "type": "promptString",
+      "description": "AskMarcel API key (https://app.askmarcel.app/developers)",
+      "password": true
+    }
+  ]
+}

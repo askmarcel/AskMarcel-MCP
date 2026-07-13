@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.askmarcel/mcphvac",
+  "title": "AskMarcel HVAC Technical Knowledge",
+  "description": "HVAC technical docs for AI agents: search, diagnostics, error codes, 126 brands, 905 models.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/askmarcel/askmarcel-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://app.askmarcel.app/developers",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.askmarcel.app"
+    }
+  ]
+}
