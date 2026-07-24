@@ -5,7 +5,7 @@ This public repo is the canonical GitHub source referenced by MCP directories an
 ## When updating the server version
 
 1. Bump `version` in [`server.json`](../server.json).
-2. Keep `repository.url` = `https://github.com/askmarcel/askmarcel-mcp`.
+2. Keep `repository.url` = `https://github.com/askmarcel/AskMarcel-MCP`.
 3. Re-publish to the official registry:
    ```bash
    mcp-publisher publish

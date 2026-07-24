@@ -1,0 +1,82 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate server.json structure
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const manifest = JSON.parse(fs.readFileSync('server.json', 'utf8'));
+          const required = ['name', 'title', 'description', 'version', 'repository', 'remotes'];
+          for (const key of required) {
+            if (!manifest[key]) throw new Error(`server.json missing: ${key}`);
+          }
+          if (!manifest.repository?.url?.includes('AskMarcel-MCP')) {
+            throw new Error('server.json repository.url must point to github.com/askmarcel/AskMarcel-MCP');
+          }
+          const remote = manifest.remotes?.[0];
+          if (remote?.type !== 'streamable-http' || remote?.url !== 'https://mcp.askmarcel.app') {
+            throw new Error('server.json remotes[0] must be streamable-http → https://mcp.askmarcel.app');
+          }
+          console.log(`server.json OK — ${manifest.name} v${manifest.version}`);
+          EOF
+
+      - name: Check tool names consistency (README vs docs/tools.md)
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const tools = [
+            'search_technical_docs',
+            'get_procedure',
+            'get_error_code',
+            'get_product_sheet',
+            'get_pdf_page_snapshot',
+            'diagnose',
+          ];
+          const readme = fs.readFileSync('README.md', 'utf8');
+          const toolsMd = fs.readFileSync('docs/tools.md', 'utf8');
+          for (const tool of tools) {
+            if (!readme.includes(tool)) throw new Error(`README.md missing tool: ${tool}`);
+            if (!toolsMd.includes(tool)) throw new Error(`docs/tools.md missing tool: ${tool}`);
+          }
+          console.log(`All ${tools.length} tools present in README and docs/tools.md`);
+          EOF
+
+      - name: Check critical URLs are reachable
+        run: |
+          set -euo pipefail
+          for url in \
+            "https://mcp.askmarcel.app" \
+            "https://app.askmarcel.app/developers" \
+            "https://app.askmarcel.app/developers/reference"; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$url")
+            if [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
+              echo "::error::URL $url returned HTTP $code"
+              exit 1
+            fi
+            echo "OK $url → $code"
+          done
+
+      - name: Verify MCP SSE probe returns 405
+        run: |
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 \
+            -H "Accept: text/event-stream" "https://mcp.askmarcel.app")
+          if [ "$code" != "405" ]; then
+            echo "::error::Expected 405 for SSE probe, got $code"
+            exit 1
+          fi
+          echo "OK SSE probe → 405"

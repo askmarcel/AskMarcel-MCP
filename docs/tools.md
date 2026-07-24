@@ -3,6 +3,8 @@
 AskMarcel exposes 6 tools over Streamable HTTP at `https://mcp.askmarcel.app`.
 All tools are **read-only** — they retrieve or reason over manufacturer documentation and never modify state.
 
+Each tool declares MCP **annotations** (`readOnlyHint: true`, `openWorldHint: false`) so clients can auto-approve calls, plus an **`outputSchema`** and **`structuredContent`** in tool responses (protocol `2025-06-18+`). Parameter descriptions are included in `tools/list` for agent discovery.
+
 Live metadata (names, descriptions, tool count) is served at the root endpoint:
 
 ```bash

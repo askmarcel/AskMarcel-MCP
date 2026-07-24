@@ -3,6 +3,7 @@
 > Manufacturer-sourced HVAC technical documentation for AI agents: search, diagnostics, error codes, procedures and product sheets across **126 brands** and **905 models**.
 
 [![Registry](https://img.shields.io/badge/MCP_Registry-io.github.askmarcel%2Fmcphvac-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.askmarcel/mcphvac)
+[![smithery badge](https://smithery.ai/badge/askmarcelapp/mcphvac)](https://smithery.ai/servers/askmarcelapp/mcphvac)
 [![Transport](https://img.shields.io/badge/transport-streamable--http-green)](https://mcp.askmarcel.app)
 [![Auth](https://img.shields.io/badge/auth-OAuth_2.0_%2B_API_key-orange)](https://app.askmarcel.app/developers)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](./LICENSE)
@@ -21,7 +22,7 @@ AskMarcel is a **remote, hosted MCP server** (Streamable HTTP). There is nothing
 
 General-purpose LLMs guess at HVAC specifics — refrigerant charge, error-code meanings, wiring, fault trees. AskMarcel grounds every response in indexed manufacturer PDFs and returns the **source page**, so a field technician or an agent can trust and verify the answer. See [HVAC-Bench](https://askmarcel.app) for measured accuracy vs. raw LLM output.
 
-- 126 brands · 905 models · 1,885+ error codes indexed
+- 126 brands · 905 models · 400,000+ error codes indexed
 - Deterministic error-code lookup (not a guess)
 - Sourced diagnostics with a confidence score and manual citations
 - FR / EN, focused on the European HVAC/RACH market
@@ -73,6 +74,17 @@ Once connected, prompt naturally, e.g.:
 
 The agent calls `get_error_code` / `diagnose` and returns the cause, the fix steps, and the source manual page.
 
+## MCP vs Chat API
+
+AskMarcel exposes **two separate integration surfaces** — do not mix their protocols:
+
+| Surface | Endpoint | Protocol | Use case |
+|---------|----------|----------|----------|
+| **MCP server** (this repo) | `https://mcp.askmarcel.app` | JSON-RPC Streamable HTTP (`tools/call`) | Connect Claude, Cursor, VS Code, or any MCP client to HVAC tools |
+| **Chat API** (web / mobile / extension) | `https://app.askmarcel.app/api/chat` | AI SDK v5 SSE (`UIMessageStream`) | Full conversational UI with streaming, tools, and document blocks |
+
+The MCP server does **not** use the AI SDK chat stream (`text-delta`, `data-*` parts). If you build a custom agent with the Vercel AI SDK, use MCP tools via JSON-RPC — not the web chat endpoint.
+
 ## Authentication
 
 Two supported methods (details in [`docs/authentication.md`](./docs/authentication.md)):
@@ -111,10 +123,12 @@ Code and content in this repository (documentation, examples, skills) are releas
 - **Nom registre :** `io.github.askmarcel/mcphvac`
 - **Doc & clé API :** https://app.askmarcel.app/developers
 - **Tier Developer gratuit :** 500 appels / mois
-- **Couverture :** 126 marques · 905 modèles · 1 885+ codes erreur
+- **Couverture :** 126 marques · 905 modèles · 400 000+ codes erreur indexés
 
 **6 outils :** `search_technical_docs` (recherche), `get_procedure` (procédure complète), `get_error_code` (lookup déterministe marque + code), `get_product_sheet` (fiche produit), `get_pdf_page_snapshot` (URL signée d'une page PDF), `diagnose` (diagnostic sourcé avec score de confiance).
 
 **Connexion rapide :** créez une clé sur https://app.askmarcel.app/developers, puis utilisez une des configs du dossier [`examples/`](./examples) (Claude Desktop, Cursor, VS Code). Remplacez `YOUR_API_KEY` par votre clé.
+
+**MCP vs Chat API :** ce dépôt documente le serveur MCP (JSON-RPC sur `mcp.askmarcel.app`). Le chat web/mobile utilise une API distincte (SSE AI SDK v5 sur `/api/chat`) — les deux protocoles ne sont pas interchangeables.
 
 Détails des outils : [`docs/tools.md`](./docs/tools.md) · Authentification : [`docs/authentication.md`](./docs/authentication.md).
