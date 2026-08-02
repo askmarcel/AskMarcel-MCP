@@ -1,6 +1,6 @@
 # Tool reference
 
-AskMarcel exposes 6 tools over Streamable HTTP at `https://mcp.askmarcel.app`.
+AskMarcel exposes 7 tools over Streamable HTTP at `https://mcp.askmarcel.app`.
 All tools are **read-only** — they retrieve or reason over manufacturer documentation and never modify state.
 
 Each tool declares MCP **annotations** (`readOnlyHint: true`, `openWorldHint: false`) so clients can auto-approve calls, plus an **`outputSchema`** and **`structuredContent`** in tool responses (protocol `2025-06-18+`). Parameter descriptions are included in `tools/list` for agent discovery.
@@ -88,7 +88,7 @@ Returns a **signed, 5-minute URL** pointing at a specific page of a source PDF �
 
 ## `diagnose`
 
-Produces a sourced technical diagnosis from either a **symptom** or an **error code**, with ordered steps and a confidence score. Combines search + error-code data and cites the underlying manual pages.
+One-shot **sourced lookup** from a symptom or error code: attributed manual excerpt, procedure steps, and source citation. `confidence.score` is vector similarity — not diagnostic certainty. For multi-turn guided troubleshooting on air-to-water heat pumps, use `diagnose_guided`.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -105,6 +105,25 @@ Provide at least one of `query` / `symptom` / `error_code`.
 ```json
 { "query": "water flow fault", "brand": "Atlantic", "model": "Alfea Excellia" }
 ```
+
+---
+
+## `diagnose_guided`
+
+Multi-turn **guided troubleshooting** for **air-to-water heat pumps** only. The server runs the diagnostic harness internally: causes are confirmed or eliminated mechanically from measurements — never guessed. Relay `question` **verbatim** to the technician; return their reply with the unmodified `continuation` string.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `message` | string | ✅ | Opening symptom or technician reply. |
+| `continuation` | string | | Opaque string from prior response (omit on first call). |
+| `context` | object | | `brand`, `model`, `error_code`, `emitter`. |
+| `lang` | string | | `fr` or `en`. |
+
+**Typical loop**
+
+1. Call with `message` describing the fault.
+2. If `kind === "question"`, ask the technician `question` verbatim, then call again with their answer and `continuation`.
+3. Stop when `kind` is `verdict`, `emergency`, or `out_of_scope` (use `diagnose` instead).
 
 ---
 

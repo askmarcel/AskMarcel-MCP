@@ -5,11 +5,21 @@ Ready-to-use [Agent Skills](https://docs.claude.com) that wrap the AskMarcel MCP
 | Skill | Use it when |
 |-------|-------------|
 | [`hvac-error-lookup`](./hvac-error-lookup) | The user gives a brand + error code and wants the meaning and fix. |
-| [`hvac-diagnostic`](./hvac-diagnostic) | The user describes a symptom and wants a sourced, step-by-step diagnosis. |
+| [`hvac-diagnostic`](./hvac-diagnostic) | The user describes a symptom and wants a **one-shot** sourced lookup (`diagnose`). |
+| [`hvac-guided-diagnosis`](./hvac-guided-diagnosis) | Multi-turn guided troubleshooting on an **air-to-water heat pump** (`diagnose_guided`). |
 
 ## Requirement
 
 All skills call the **AskMarcel** MCP server at `https://mcp.askmarcel.app`. Connect it first (see the repo [`examples/`](../examples)) and get a free API key at https://app.askmarcel.app/developers.
+
+## `diagnose` vs `diagnose_guided`
+
+| Tool | When |
+|------|------|
+| `diagnose` | One-shot: symptom or error code → sourced excerpt + steps |
+| `diagnose_guided` | Multi-turn PAC Air/Eau: server computes causes, measurements, verdict |
+
+If `diagnose_guided` returns `out_of_scope`, fall back to `diagnose`.
 
 ## Installing a skill
 

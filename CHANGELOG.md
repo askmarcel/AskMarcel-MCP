@@ -2,6 +2,14 @@
 
 All notable changes to this documentation repository and `server.json` manifest.
 
+## [1.1.0] — 2026-08-02
+
+- Add **`diagnose_guided`** — multi-turn guided troubleshooting for air-to-water heat pumps (7 tools total)
+- Clarify `diagnose` as one-shot sourced lookup (not multi-turn)
+- New Agent Skill: [`hvac-guided-diagnosis`](./skills/hvac-guided-diagnosis)
+- CI validates all 7 tool names across README and `docs/tools.md`
+- French README section aligned with English (7 tools)
+
 ## [1.0.1] — 2026-07-24
 
 - Fix `server.json` repository URL → `github.com/askmarcel/AskMarcel-MCP`

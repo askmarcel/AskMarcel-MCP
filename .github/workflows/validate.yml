@@ -46,6 +46,7 @@ jobs:
             'get_product_sheet',
             'get_pdf_page_snapshot',
             'diagnose',
+            'diagnose_guided',
           ];
           const readme = fs.readFileSync('README.md', 'utf8');
           const toolsMd = fs.readFileSync('docs/tools.md', 'utf8');
@@ -53,6 +54,8 @@ jobs:
             if (!readme.includes(tool)) throw new Error(`README.md missing tool: ${tool}`);
             if (!toolsMd.includes(tool)) throw new Error(`docs/tools.md missing tool: ${tool}`);
           }
+          const skillPath = 'skills/hvac-guided-diagnosis/SKILL.md';
+          if (!fs.existsSync(skillPath)) throw new Error(`Missing skill: ${skillPath}`);
           console.log(`All ${tools.length} tools present in README and docs/tools.md`);
           EOF
 

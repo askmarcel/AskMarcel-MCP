@@ -24,12 +24,12 @@ General-purpose LLMs guess at HVAC specifics — refrigerant charge, error-code 
 
 - 126 brands · 905 models · 400,000+ error codes indexed
 - Deterministic error-code lookup (not a guess)
-- Sourced diagnostics with a confidence score and manual citations
+- Sourced one-shot lookups (`diagnose`) and multi-turn guided troubleshooting for air-to-water heat pumps (`diagnose_guided`)
 - FR / EN, focused on the European HVAC/RACH market
 
 ## Tools
 
-The server exposes **6 tools**. Full reference in [`docs/tools.md`](./docs/tools.md).
+The server exposes **7 tools**. Full reference in [`docs/tools.md`](./docs/tools.md).
 
 | Tool | What it does |
 |------|--------------|
@@ -38,7 +38,8 @@ The server exposes **6 tools**. Full reference in [`docs/tools.md`](./docs/tools
 | `get_error_code` | Deterministic lookup by `brand` + `error_code` (optional `model`). |
 | `get_product_sheet` | Product sheet: specs, composition, frequent error codes, by `brand` + `model`. |
 | `get_pdf_page_snapshot` | Signed, 5-minute URL to a specific PDF page (`document_id` + `page`). |
-| `diagnose` | Sourced technical diagnosis from a symptom or error code, with steps and a confidence score. |
+| `diagnose` | One-shot sourced lookup from a symptom or error code (excerpt + steps + citation). |
+| `diagnose_guided` | Multi-turn guided troubleshooting for **air-to-water heat pumps** (server-computed diagnostic state). |
 
 ## Quick start
 
@@ -98,7 +99,12 @@ Two supported methods (details in [`docs/authentication.md`](./docs/authenticati
 The [`skills/`](./skills) folder contains ready-to-use [Agent Skills](https://docs.claude.com) that wrap these tools into HVAC workflows:
 
 - [`hvac-error-lookup`](./skills/hvac-error-lookup) — turn a brand + error code into a sourced explanation and fix.
-- [`hvac-diagnostic`](./skills/hvac-diagnostic) — guide a symptom-based diagnosis with citations.
+- [`hvac-diagnostic`](./skills/hvac-diagnostic) — one-shot symptom lookup with citations (`diagnose`).
+- [`hvac-guided-diagnosis`](./skills/hvac-guided-diagnosis) — multi-turn guided troubleshooting for air-to-water heat pumps (`diagnose_guided`).
+
+## REST API SDK
+
+For custom agents that call the REST API directly (not MCP), use the npm package [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) — includes `guidedTurn()` for `POST /v1/diagnostic/turn`.
 
 ## Links
 
@@ -125,7 +131,11 @@ Code and content in this repository (documentation, examples, skills) are releas
 - **Tier Developer gratuit :** 500 appels / mois
 - **Couverture :** 126 marques · 905 modèles · 400 000+ codes erreur indexés
 
-**6 outils :** `search_technical_docs` (recherche), `get_procedure` (procédure complète), `get_error_code` (lookup déterministe marque + code), `get_product_sheet` (fiche produit), `get_pdf_page_snapshot` (URL signée d'une page PDF), `diagnose` (diagnostic sourcé avec score de confiance).
+**7 outils :** `search_technical_docs` (recherche), `get_procedure` (procédure complète), `get_error_code` (lookup déterministe marque + code), `get_product_sheet` (fiche produit), `get_pdf_page_snapshot` (URL signée d'une page PDF), `diagnose` (lookup sourcé en un aller-retour), `diagnose_guided` (dépannage guidé multi-tours PAC Air/Eau).
+
+**Skills :** lookup code erreur, diagnostic one-shot, diagnostic guidé PAC — voir [`skills/`](./skills).
+
+**SDK REST (npm) :** [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) pour intégrer l'API REST (`guidedTurn()` → `POST /v1/diagnostic/turn`).
 
 **Connexion rapide :** créez une clé sur https://app.askmarcel.app/developers, puis utilisez une des configs du dossier [`examples/`](./examples) (Claude Desktop, Cursor, VS Code). Remplacez `YOUR_API_KEY` par votre clé.
 
