@@ -1,12 +1,20 @@
-# AskMarcel — HVAC Technical Knowledge MCP Server
+<p align="center">
+  <img src="docs/assets/askmarcel-icon.png" width="128" height="128" alt="AskMarcel">
+</p>
 
-> Manufacturer-sourced HVAC technical documentation for AI agents: search, diagnostics, error codes, procedures and product sheets across **126 brands** and **905 models**.
+<h1 align="center">AskMarcel — HVAC Technical Knowledge MCP Server</h1>
 
-[![Registry](https://img.shields.io/badge/MCP_Registry-io.github.askmarcel%2Fmcphvac-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.askmarcel/mcphvac)
-[![smithery badge](https://smithery.ai/badge/askmarcelapp/mcphvac)](https://smithery.ai/servers/askmarcelapp/mcphvac)
-[![Transport](https://img.shields.io/badge/transport-streamable--http-green)](https://mcp.askmarcel.app)
-[![Auth](https://img.shields.io/badge/auth-OAuth_2.0_%2B_API_key-orange)](https://app.askmarcel.app/developers)
-[![License](https://img.shields.io/badge/license-MIT-lightgrey)](./LICENSE)
+<p align="center">
+  Manufacturer-sourced HVAC technical documentation for AI agents: search, diagnostics, error codes, procedures and product sheets across <strong>126 brands</strong> and <strong>905 models</strong>.
+</p>
+
+<p align="center">
+  <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.askmarcel/mcphvac"><img src="https://img.shields.io/badge/MCP_Registry-io.github.askmarcel%2Fmcphvac-blue" alt="MCP Registry"></a>
+  <a href="https://smithery.ai/servers/askmarcelapp/mcphvac"><img src="https://smithery.ai/badge/askmarcelapp/mcphvac" alt="smithery badge"></a>
+  <a href="https://mcp.askmarcel.app"><img src="https://img.shields.io/badge/transport-streamable--http-green" alt="Transport"></a>
+  <a href="https://app.askmarcel.app/developers"><img src="https://img.shields.io/badge/auth-OAuth_2.0_%2B_API_key-orange" alt="Auth"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="License"></a>
+</p>
 
 AskMarcel is a **remote, hosted MCP server** (Streamable HTTP). There is nothing to install or self-host — point your MCP client at the endpoint and authenticate. The server connects AI agents to real manufacturer documentation so answers cite the exact manual and page number instead of hallucinating.
 

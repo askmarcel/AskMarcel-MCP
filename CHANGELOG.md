@@ -6,6 +6,7 @@ All notable changes to this documentation repository and `server.json` manifest.
 
 - `diagnose_guided`: document required `request_id` (new key per turn) in `docs/tools.md` and the guided skill
 - Developer tier quota: 250 API calls / month (was incorrectly listed as 500)
+- README: AskMarcel app icon; `server.json` `icons` for the official registry
 
 ## [1.1.0] — 2026-08-02
 

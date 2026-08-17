@@ -9,6 +9,14 @@
     "source": "github"
   },
   "websiteUrl": "https://app.askmarcel.app/developers",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/askmarcel/AskMarcel-MCP/main/docs/assets/askmarcel-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["500x500"],
+      "theme": "light"
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
