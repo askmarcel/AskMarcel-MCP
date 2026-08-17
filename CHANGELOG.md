@@ -2,6 +2,11 @@
 
 All notable changes to this documentation repository and `server.json` manifest.
 
+## [1.1.1] — 2026-08-17
+
+- `diagnose_guided`: document required `request_id` (new key per turn) in `docs/tools.md` and the guided skill
+- Developer tier quota: 250 API calls / month (was incorrectly listed as 500)
+
 ## [1.1.0] — 2026-08-02
 
 - Add **`diagnose_guided`** — multi-turn guided troubleshooting for air-to-water heat pumps (7 tools total)

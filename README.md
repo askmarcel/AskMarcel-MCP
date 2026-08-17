@@ -14,7 +14,7 @@ AskMarcel is a **remote, hosted MCP server** (Streamable HTTP). There is nothing
 - **Registry name:** `io.github.askmarcel/mcphvac`
 - **Docs & API key:** https://app.askmarcel.app/developers
 - **Reference:** https://app.askmarcel.app/developers/reference
-- **Free Developer tier:** 500 API calls / month
+- **Free Developer tier:** 250 API calls / month
 
 ---
 
@@ -45,7 +45,7 @@ The server exposes **7 tools**. Full reference in [`docs/tools.md`](./docs/tools
 
 ### 1. Get an API key
 
-Create a free key at **https://app.askmarcel.app/developers** (500 calls/month on the Developer tier). The server also supports OAuth 2.0 (PKCE + Dynamic Client Registration) for clients that discover auth automatically.
+Create a free key at **https://app.askmarcel.app/developers** (250 calls/month on the Developer tier). The server also supports OAuth 2.0 (PKCE + Dynamic Client Registration) for clients that discover auth automatically.
 
 ### 2. Connect your MCP client
 
@@ -128,7 +128,7 @@ Code and content in this repository (documentation, examples, skills) are releas
 - **Endpoint :** `https://mcp.askmarcel.app`
 - **Nom registre :** `io.github.askmarcel/mcphvac`
 - **Doc & clé API :** https://app.askmarcel.app/developers
-- **Tier Developer gratuit :** 500 appels / mois
+- **Tier Developer gratuit :** 250 appels / mois
 - **Couverture :** 126 marques · 905 modèles · 400 000+ codes erreur indexés
 
 **7 outils :** `search_technical_docs` (recherche), `get_procedure` (procédure complète), `get_error_code` (lookup déterministe marque + code), `get_product_sheet` (fiche produit), `get_pdf_page_snapshot` (URL signée d'une page PDF), `diagnose` (lookup sourcé en un aller-retour), `diagnose_guided` (dépannage guidé multi-tours PAC Air/Eau).

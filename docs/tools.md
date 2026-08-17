@@ -112,18 +112,27 @@ Provide at least one of `query` / `symptom` / `error_code`.
 
 Multi-turn **guided troubleshooting** for **air-to-water heat pumps** only. The server runs the diagnostic harness internally: causes are confirmed or eliminated mechanically from measurements — never guessed. Relay `question` **verbatim** to the technician; return their reply with the unmodified `continuation` string.
 
+`request_id` is **required** on every call (idempotency key). Use a **new** `request_id` for each turn. Replaying the same `request_id` with the same payload returns the previous result (no LLM, no quota).
+
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `message` | string | ✅ | Opening symptom or technician reply. |
+| `request_id` | string | ✅ | Idempotency key for this turn. New value per turn. |
 | `continuation` | string | | Opaque string from prior response (omit on first call). |
 | `context` | object | | `brand`, `model`, `error_code`, `emitter`. |
 | `lang` | string | | `fr` or `en`. |
 
 **Typical loop**
 
-1. Call with `message` describing the fault.
-2. If `kind === "question"`, ask the technician `question` verbatim, then call again with their answer and `continuation`.
+1. Call with `message` and a fresh `request_id`.
+2. If `kind === "question"`, ask the technician `question` verbatim, then call again with their answer, a **new** `request_id`, and the unmodified `continuation`.
 3. Stop when `kind` is `verdict`, `emergency`, or `out_of_scope` (use `diagnose` instead).
+
+**Example**
+
+```json
+{ "message": "PAC ne chauffe plus, code E7", "request_id": "turn-1" }
+```
 
 ---
 

@@ -28,7 +28,7 @@ In an MCP client config:
 }
 ```
 
-The free **Developer tier** includes 500 API calls / month.
+The free **Developer tier** includes 250 API calls / month.
 
 ## 2. OAuth 2.0
 

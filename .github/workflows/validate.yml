@@ -56,6 +56,9 @@ jobs:
           }
           const skillPath = 'skills/hvac-guided-diagnosis/SKILL.md';
           if (!fs.existsSync(skillPath)) throw new Error(`Missing skill: ${skillPath}`);
+          const skill = fs.readFileSync(skillPath, 'utf8');
+          if (!toolsMd.includes('request_id')) throw new Error('docs/tools.md must document request_id for diagnose_guided');
+          if (!skill.includes('request_id')) throw new Error('guided skill must require request_id');
           console.log(`All ${tools.length} tools present in README and docs/tools.md`);
           EOF
 

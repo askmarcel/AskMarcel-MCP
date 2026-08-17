@@ -9,9 +9,11 @@ Use MCP tool `diagnose_guided` — not `diagnose` — for interactive troublesho
 
 ## Loop
 
-1. `diagnose_guided({ message: "<symptom>" })`
+`request_id` is **required** on every call. Use a **new** `request_id` for each turn.
+
+1. `diagnose_guided({ message: "<symptom>", request_id: "<unique-turn-1>" })`
 2. If `kind === "question"`: relay `question` **verbatim** to the technician (do not rephrase measurement requests).
-3. `diagnose_guided({ message: "<technician reply>", continuation: "<unchanged>" })`
+3. `diagnose_guided({ message: "<technician reply>", continuation: "<unchanged>", request_id: "<unique-turn-2>" })`
 4. Repeat until `kind` is `verdict`, `emergency`, or `out_of_scope`.
 
 ## Out of scope
