@@ -19,8 +19,9 @@ The **AskMarcel** MCP server must be connected (`https://mcp.askmarcel.app`). If
 
 1. **Gather context**: symptom description, and if available `brand` and `model`. Ask once for brand/model if missing — it sharply improves accuracy.
 2. **Diagnose**:
-   - Call `diagnose` with `{ query: "<symptom>", brand?, model? }`.
-   - This returns ranked causes, steps, a confidence score, and source citations.
+   - If you have a brand **and an exact SKU** (nameplate), call `diagnose_v2`. If `status` is not `found`, tell the technician there is no exact manual — do not invent a procedure from a family document.
+   - Otherwise call `diagnose` with `{ query: "<symptom>", brand?, model? }`.
+   - `diagnose` returns ranked causes, steps, a confidence score, and source citations. `diagnose_v2` uses the same shape with `status` and a nullable `diagnostic`.
 3. **Deepen** where needed:
    - For any procedure referenced, call `get_procedure` with its `chunk_id`.
    - If the diagnosis points to an error code, call `get_error_code` to confirm.

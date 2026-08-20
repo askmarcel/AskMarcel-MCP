@@ -2,6 +2,15 @@
 
 All notable changes to this documentation repository and `server.json` manifest.
 
+## [1.2.0] — 2026-08-20
+
+- Document **10 live tools** (was 7): add `diagnose_v2`, `resolve_model`, `get_model_coverage`
+- `diagnose_v2`: strict SKU provenance — abstains (`diagnostic: null`) when no approved exact-model manual exists
+- `resolve_model`: exact / alias only — product-range names stay `ambiguous` / `unknown`
+- `get_model_coverage`: granular flags (`exact_manual`, `error_code_covered`, `market_verified`); `has_exact_manual` is a deprecated alias
+- REST equivalents: `POST /v2/diagnostic`, `POST /v2/models/resolve`, `GET /v2/models/{model_id}/coverage`
+- CI validates all 10 tool names across README and `docs/tools.md`
+
 ## [1.1.1] — 2026-08-17
 
 - `diagnose_guided`: document required `request_id` (new key per turn) in `docs/tools.md` and the guided skill

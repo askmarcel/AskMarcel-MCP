@@ -32,12 +32,13 @@ General-purpose LLMs guess at HVAC specifics — refrigerant charge, error-code 
 
 - 126 brands · 905 models · 400,000+ error codes indexed
 - Deterministic error-code lookup (not a guess)
+- Strict SKU provenance (`resolve_model`, `get_model_coverage`, `diagnose_v2`) — no family substitution
 - Sourced one-shot lookups (`diagnose`) and multi-turn guided troubleshooting for air-to-water heat pumps (`diagnose_guided`)
 - FR / EN, focused on the European HVAC/RACH market
 
 ## Tools
 
-The server exposes **7 tools**. Full reference in [`docs/tools.md`](./docs/tools.md).
+The server exposes **10 tools**. Full reference in [`docs/tools.md`](./docs/tools.md).
 
 | Tool | What it does |
 |------|--------------|
@@ -47,6 +48,9 @@ The server exposes **7 tools**. Full reference in [`docs/tools.md`](./docs/tools
 | `get_product_sheet` | Product sheet: specs, composition, frequent error codes, by `brand` + `model`. |
 | `get_pdf_page_snapshot` | Signed, 5-minute URL to a specific PDF page (`document_id` + `page`). |
 | `diagnose` | One-shot sourced lookup from a symptom or error code (excerpt + steps + citation). |
+| `diagnose_v2` | Same lookup with **strict SKU provenance**. Abstains (`diagnostic: null`) if no approved exact-model manual exists. |
+| `resolve_model` | Resolve `brand` + `model` to a canonical SKU. Exact or alias only — never a series LIKE. |
+| `get_model_coverage` | Documentary flags for a resolved SKU: `exact_manual`, `error_code_covered`, `market_verified`. |
 | `diagnose_guided` | Multi-turn guided troubleshooting for **air-to-water heat pumps** (server-computed diagnostic state). |
 
 ## Quick start
@@ -81,7 +85,7 @@ Once connected, prompt naturally, e.g.:
 
 > "Daikin Altherma showing error **U4** — what does it mean and how do I clear it?"
 
-The agent calls `get_error_code` / `diagnose` and returns the cause, the fix steps, and the source manual page.
+The agent calls `resolve_model` / `diagnose_v2` (or `get_error_code` / `diagnose`) and returns the cause, the fix steps, and the source manual page — or an explicit abstention when no exact manual exists.
 
 ## MCP vs Chat API
 
@@ -112,7 +116,7 @@ The [`skills/`](./skills) folder contains ready-to-use [Agent Skills](https://do
 
 ## REST API SDK
 
-For custom agents that call the REST API directly (not MCP), use the npm package [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) — includes `guidedTurn()` for `POST /v1/diagnostic/turn`.
+For custom agents that call the REST API directly (not MCP), use the npm package [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) — includes `guidedTurn()` for `POST /v1/diagnostic/turn`, plus `resolveModel()` / `getModelCoverage()` / V2 diagnose.
 
 ## Links
 
@@ -139,7 +143,7 @@ Code and content in this repository (documentation, examples, skills) are releas
 - **Tier Developer gratuit :** 250 appels / mois
 - **Couverture :** 126 marques · 905 modèles · 400 000+ codes erreur indexés
 
-**7 outils :** `search_technical_docs` (recherche), `get_procedure` (procédure complète), `get_error_code` (lookup déterministe marque + code), `get_product_sheet` (fiche produit), `get_pdf_page_snapshot` (URL signée d'une page PDF), `diagnose` (lookup sourcé en un aller-retour), `diagnose_guided` (dépannage guidé multi-tours PAC Air/Eau).
+**10 outils :** `search_technical_docs`, `get_procedure`, `get_error_code`, `get_product_sheet`, `get_pdf_page_snapshot`, `diagnose` (lookup sourcé), `diagnose_v2` (même lookup, provenance SKU stricte — abstention si pas de manuel exact), `resolve_model` (SKU exact ou alias), `get_model_coverage` (flags documentaires), `diagnose_guided` (dépannage guidé PAC Air/Eau).
 
 **Skills :** lookup code erreur, diagnostic one-shot, diagnostic guidé PAC — voir [`skills/`](./skills).
 

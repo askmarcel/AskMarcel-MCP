@@ -1,7 +1,7 @@
 # Tool reference
 
-AskMarcel exposes 7 tools over Streamable HTTP at `https://mcp.askmarcel.app`.
-All tools are **read-only** — they retrieve or reason over manufacturer documentation and never modify state.
+AskMarcel exposes **10 tools** over Streamable HTTP at `https://mcp.askmarcel.app`.
+All tools are **read-only** — they retrieve manufacturer documentation and never modify state.
 
 Each tool declares MCP **annotations** (`readOnlyHint: true`, `openWorldHint: false`) so clients can auto-approve calls, plus an **`outputSchema`** and **`structuredContent`** in tool responses (protocol `2025-06-18+`). Parameter descriptions are included in `tools/list` for agent discovery.
 
@@ -88,7 +88,7 @@ Returns a **signed, 5-minute URL** pointing at a specific page of a source PDF �
 
 ## `diagnose`
 
-One-shot **sourced lookup** from a symptom or error code: attributed manual excerpt, procedure steps, and source citation. `confidence.score` is vector similarity — not diagnostic certainty. For multi-turn guided troubleshooting on air-to-water heat pumps, use `diagnose_guided`.
+One-shot **sourced lookup** from a symptom or error code: attributed manual excerpt, procedure steps, and source citation. `confidence.score` is vector similarity — not diagnostic certainty. For a **strict SKU match** (no family substitution), use `diagnose_v2`. For multi-turn troubleshooting on air-to-water heat pumps, use `diagnose_guided`.
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
@@ -105,6 +105,74 @@ Provide at least one of `query` / `symptom` / `error_code`.
 ```json
 { "query": "water flow fault", "brand": "Atlantic", "model": "Alfea Excellia" }
 ```
+
+---
+
+## `diagnose_v2`
+
+Same lookup as `diagnose`, with **strict provenance**. The server answers only if an approved exact-model manual covers that SKU. Otherwise it abstains: `status` is `no_exact_source` or `model_ambiguous`, and `diagnostic` is `null`. Abstention is not billed.
+
+`status` ∈ `found` | `no_exact_source` | `model_ambiguous`.
+
+REST equivalent: `POST /v2/diagnostic`.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `brand` | string | | Manufacturer. |
+| `model` | string | | Exact SKU or alias (e.g. `PUZ-SWM80VAA`). Do not pass a product range name. |
+| `error_code` | string | | Error code to look up. |
+| `symptom` | string | | Symptom text. Provide at least one of `symptom` / `error_code`. |
+
+**Example — abstention (no exact manual)**
+
+```json
+{ "brand": "Mitsubishi Electric", "model": "PUZ-SWM80VAA", "error_code": "U1" }
+```
+
+Expected: `{ "status": "no_exact_source", "diagnostic": null, "steps": [] }`.
+
+---
+
+## `resolve_model`
+
+Resolves `brand` + `model` to a canonical equipment SKU. Match is **exact or alias only** — never a series LIKE. A product-range name such as `Versati IV` returns `ambiguous` or `unknown`, not a guessed SKU.
+
+`status` ∈ `resolved_exact` | `resolved_alias` | `ambiguous` | `unknown`.
+
+REST equivalent: `POST /v2/models/resolve`.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `brand` | string | ✅ | Manufacturer (e.g. `Gree`). |
+| `model` | string | ✅ | SKU or commercial reference (e.g. `GRS-CQ8.0Pd/NhG3-E`). |
+
+**Example**
+
+```json
+{ "brand": "Gree", "model": "GRS-CQ8.0Pd/NhG3-E" }
+```
+
+---
+
+## `get_model_coverage`
+
+Documentary coverage for a resolved SKU (`model_id` from `resolve_model`). Flags are independent — read them, do not infer.
+
+| Flag | Means |
+|------|--------|
+| `exact_manual` | Approved `exact_model` link, with `evidence_page`, on a **published** manual (`sav` / `installation` / `maintenance` / `manual` / `troubleshooting` / `service_manual`). |
+| `error_code_covered` | A qualifying exact manual has a chunk whose `error_code` matches after alphanumeric normalization (`H-64` = `H64`). Never a substring search on page text. |
+| `market_verified` | The market is listed on the SKU row — not a documentary proof. |
+| `technical_values_supported` | `exact_manual` AND `market_verified` AND (no `error_code` query OR `error_code_covered`). Technical values come from the exact manual, for that market, with a source page. |
+| `has_exact_manual` | Deprecated alias of `exact_manual`. |
+
+REST equivalent: `GET /v2/models/{model_id}/coverage?error_code=&market=`.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `model_id` | uuid | ✅ | SKU id returned by `resolve_model`. |
+| `error_code` | string | | Optional code to test `error_code_covered`. |
+| `market` | string | | Optional market (e.g. `BE`, `EU`). |
 
 ---
 
@@ -138,7 +206,8 @@ Multi-turn **guided troubleshooting** for **air-to-water heat pumps** only. The 
 
 ## Typical agent flow
 
-1. `diagnose` or `search_technical_docs` to identify the relevant documentation.
-2. `get_error_code` for a precise, deterministic code meaning.
-3. `get_procedure` to pull the full fix procedure.
-4. `get_pdf_page_snapshot` to show the source page to the technician.
+1. `resolve_model` when you have a brand + SKU. If `ambiguous` / `unknown`, ask the technician for the plate reference — do not pick a candidate.
+2. `get_model_coverage` to see whether an exact manual exists before promising a diagnosis.
+3. `diagnose_v2` for a strict SKU lookup. If `status` is not `found`, say so — do not fall back to a family manual.
+4. `diagnose` only when you need a one-shot lookup without the SKU gate (series name, incomplete plate).
+5. `get_error_code` / `get_procedure` / `get_pdf_page_snapshot` to deepen a **found** source.

@@ -3,7 +3,7 @@
   "name": "io.github.askmarcel/mcphvac",
   "title": "AskMarcel HVAC Technical Knowledge",
   "description": "HVAC docs for AI agents: search, diagnostics, error codes, guided PAC, 126 brands, 905 models.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "repository": {
     "url": "https://github.com/askmarcel/AskMarcel-MCP",
     "source": "github"

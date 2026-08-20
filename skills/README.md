@@ -12,14 +12,15 @@ Ready-to-use [Agent Skills](https://docs.claude.com) that wrap the AskMarcel MCP
 
 All skills call the **AskMarcel** MCP server at `https://mcp.askmarcel.app`. Connect it first (see the repo [`examples/`](../examples)) and get a free API key at https://app.askmarcel.app/developers.
 
-## `diagnose` vs `diagnose_guided`
+## `diagnose` vs `diagnose_v2` vs `diagnose_guided`
 
 | Tool | When |
 |------|------|
-| `diagnose` | One-shot: symptom or error code → sourced excerpt + steps |
+| `diagnose` | One-shot lookup without the SKU gate (series name, incomplete plate) |
+| `diagnose_v2` | Exact SKU known — answers only from an approved exact-model manual, otherwise `diagnostic: null` |
 | `diagnose_guided` | Multi-turn PAC Air/Eau: server computes causes, measurements, verdict |
 
-If `diagnose_guided` returns `out_of_scope`, fall back to `diagnose`.
+If `diagnose_guided` returns `out_of_scope`, fall back to `diagnose_v2` when you have a SKU, else `diagnose`.
 
 ## Installing a skill
 
