@@ -9,7 +9,7 @@ All notable changes to this documentation repository and `server.json` manifest.
 - README: Marcel Inside section, https://askmarcel.app/fr/connecteurs, Harness vs `diagnose_guided` quota model
 - `docs/tools.md`: full parameter tables for all 5 session tools and public state enums
 - New Agent Skill: [`hvac-harnais-session`](./skills/hvac-harnais-session)
-- `server.json`: `websiteUrl` → connecteurs, description mentions 15 tools
+- `server.json`: `websiteUrl` → connecteurs, description (≤100 chars for Registry) mentions 15 tools
 - CI validates all 15 tool names and Harness skill presence
 
 ## [1.3.0-beta.1] — 2026-08-21
