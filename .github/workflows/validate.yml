@@ -28,6 +28,9 @@ jobs:
           if (!manifest.repository?.url?.includes('AskMarcel-MCP')) {
             throw new Error('server.json repository.url must point to github.com/askmarcel/AskMarcel-MCP');
           }
+          if (manifest.version !== '1.3.1-beta.1') {
+            throw new Error(`server.json version must be 1.3.1-beta.1, got ${manifest.version}`);
+          }
           const remote = manifest.remotes?.[0];
           if (remote?.type !== 'streamable-http' || remote?.url !== 'https://mcp.askmarcel.app') {
             throw new Error('server.json remotes[0] must be streamable-http → https://mcp.askmarcel.app');
@@ -50,6 +53,11 @@ jobs:
             'resolve_model',
             'get_model_coverage',
             'diagnose_guided',
+            'start_diagnostic',
+            'respond_to_diagnostic',
+            'get_diagnostic',
+            'close_diagnostic',
+            'get_diagnostic_summary',
           ];
           const readme = fs.readFileSync('README.md', 'utf8');
           const toolsMd = fs.readFileSync('docs/tools.md', 'utf8');
@@ -57,11 +65,16 @@ jobs:
             if (!readme.includes(tool)) throw new Error(`README.md missing tool: ${tool}`);
             if (!toolsMd.includes(tool)) throw new Error(`docs/tools.md missing tool: ${tool}`);
           }
-          const skillPath = 'skills/hvac-guided-diagnosis/SKILL.md';
-          if (!fs.existsSync(skillPath)) throw new Error(`Missing skill: ${skillPath}`);
-          const skill = fs.readFileSync(skillPath, 'utf8');
+          const guidedSkillPath = 'skills/hvac-guided-diagnosis/SKILL.md';
+          if (!fs.existsSync(guidedSkillPath)) throw new Error(`Missing skill: ${guidedSkillPath}`);
+          const guidedSkill = fs.readFileSync(guidedSkillPath, 'utf8');
           if (!toolsMd.includes('request_id')) throw new Error('docs/tools.md must document request_id for diagnose_guided');
-          if (!skill.includes('request_id')) throw new Error('guided skill must require request_id');
+          if (!guidedSkill.includes('request_id')) throw new Error('guided skill must require request_id');
+          const harnaisSkillPath = 'skills/hvac-harnais-session/SKILL.md';
+          if (!fs.existsSync(harnaisSkillPath)) throw new Error(`Missing skill: ${harnaisSkillPath}`);
+          const harnaisSkill = fs.readFileSync(harnaisSkillPath, 'utf8');
+          if (!harnaisSkill.includes('start_diagnostic')) throw new Error('harnais skill must reference start_diagnostic');
+          if (!harnaisSkill.includes('request_id')) throw new Error('harnais skill must require request_id');
           console.log(`All ${tools.length} tools present in README and docs/tools.md`);
           EOF
 
@@ -71,7 +84,8 @@ jobs:
           for url in \
             "https://mcp.askmarcel.app" \
             "https://app.askmarcel.app/developers" \
-            "https://app.askmarcel.app/developers/reference"; do
+            "https://app.askmarcel.app/developers/reference" \
+            "https://askmarcel.app/fr/connecteurs"; do
             code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$url")
             if [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
               echo "::error::URL $url returned HTTP $code"

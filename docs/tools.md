@@ -1,7 +1,8 @@
 # Tool reference
 
-AskMarcel exposes **10 tools** over Streamable HTTP at `https://mcp.askmarcel.app`.
-All tools are **read-only** — they retrieve manufacturer documentation and never modify state.
+AskMarcel exposes **15 tools** over Streamable HTTP at `https://mcp.askmarcel.app` — **10 GA** plus **5 Beta Harness session** tools live in production.
+
+The 10 GA tools are **read-only** — they retrieve manufacturer documentation and never modify state. The 5 Harness session tools create and update durable diagnostic sessions (quota on session creation only).
 
 Each tool declares MCP **annotations** (`readOnlyHint: true`, `openWorldHint: false`) so clients can auto-approve calls, plus an **`outputSchema`** and **`structuredContent`** in tool responses (protocol `2025-06-18+`). Parameter descriptions are included in `tools/list` for agent discovery.
 
@@ -206,8 +207,170 @@ Multi-turn **guided troubleshooting** for **air-to-water heat pumps** only. The 
 
 ## Typical agent flow
 
+### One-shot lookup
+
 1. `resolve_model` when you have a brand + SKU. If `ambiguous` / `unknown`, ask the technician for the plate reference — do not pick a candidate.
 2. `get_model_coverage` to see whether an exact manual exists before promising a diagnosis.
 3. `diagnose_v2` for a strict SKU lookup. If `status` is not `found`, say so — do not fall back to a family manual.
 4. `diagnose` only when you need a one-shot lookup without the SKU gate (series name, incomplete plate).
 5. `get_error_code` / `get_procedure` / `get_pdf_page_snapshot` to deepen a **found** source.
+
+### Harness session (Beta, LIVE)
+
+1. `start_diagnostic` with `brand`, `model`, `error_code` or `symptom`, and `family` (`pac_air_eau` or `pac_air_air`).
+2. Present manufacturer fault meaning from `fault_code` when present; relay `next_action` to the technician.
+3. `respond_to_diagnostic` with typed observation or measurement until `engine_state` stabilizes or abstention.
+4. `close_diagnostic` or `get_diagnostic_summary` for export.
+
+Use `diagnose_guided` only for the legacy PAC Air/Eau guided loop (quota per turn). Prefer Harness sessions for full field diagnostic with journal and hypotheses.
+
+---
+
+## Beta — diagnostic sessions (Harness v2)
+
+> **Stability: `beta`** — Qualified HVAC professional required. Contract may evolve. No calibrated probability or SLO. **Live in production** (`DIAGNOSTIC_SESSIONS_PUBLIC=true`).
+
+Stateful sessions for **`pac_air_eau`** and **`pac_air_air`** with active packs at **`0.0.1`** (mutable during Beta — resumed sessions use current pack content).
+
+At `start_diagnostic`, the server looks up error codes in the manufacturer DB (`technical_error_codes`) and journals the result in `fault_code_reported`. Pack `error-code-map.json` is a fallback only when the DB lookup returns nothing.
+
+**Quota:** commercial Harness quota is consumed **once** at session creation. Reads, responses, resume, close, summary, errors, abstention, and idempotent replays do **not** consume a new session slot. `diagnose_guided` still counts **per turn**.
+
+**Public response fields:** `release_channel: beta`, `hypotheses[]` (max 3, `support_level`: high | medium | low), discriminating `next_action`, `engine_state`, `technician_assessment`, `fault_code` with manufacturer definitions and citations when applicable.
+
+| REST | MCP |
+|------|-----|
+| `POST /v2/diagnostic-sessions` | `start_diagnostic` |
+| `GET /v2/diagnostic-sessions/{id}` | `get_diagnostic` |
+| `POST /v2/diagnostic-sessions/{id}/responses` | `respond_to_diagnostic` |
+| `POST /v2/diagnostic-sessions/{id}/close` | `close_diagnostic` |
+| `GET /v2/diagnostic-sessions/{id}/summary` | `get_diagnostic_summary` |
+
+Skill: [`hvac-harnais-session`](../skills/hvac-harnais-session). Product doctrine: `Harnais-README.md` in the AskMarcel WebApp repo.
+
+---
+
+### `start_diagnostic`
+
+Open a Harness diagnostic session. Performs equipment resolution, manufacturer error-code lookup, hypothesis projection, and first `next_action` when a safe pack action exists.
+
+`request_id` is **required** (idempotency key). Replaying the same `request_id` with the same payload returns the previous session without a new quota charge.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `request_id` | string | ✅ | Idempotency key for this creation. |
+| `brand` | string | | Manufacturer (e.g. `Daikin`). |
+| `model` | string | | Model or SKU reference. |
+| `model_id` | uuid | | Resolved SKU id (alternative to brand + model). |
+| `error_code` | string | | Fault code as displayed (e.g. `H64`, `U4`). |
+| `symptom` | string | | Symptom text when no code is known. |
+| `family` | string | | `pac_air_eau` or `pac_air_air`. |
+| `market` | string | | Optional market (e.g. `BE`, `EU`). |
+| `external_reference` | string | | Your ticket or job reference. |
+
+Provide enough context to resolve equipment (`brand` + `model`, or `model_id`) and at least one of `error_code` / `symptom` when starting from a fault.
+
+**Example**
+
+```json
+{
+  "brand": "Panasonic",
+  "model": "WH-WDG09LE5",
+  "error_code": "H64",
+  "family": "pac_air_eau",
+  "request_id": "start-uuid-1"
+}
+```
+
+---
+
+### `get_diagnostic`
+
+Read the current public projection of an open or closed session.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `session_id` | string | ✅ | Session id from `start_diagnostic`. |
+
+---
+
+### `respond_to_diagnostic`
+
+Append a technician response and advance the session. Always pass the current `session_version` from the latest projection.
+
+`request_id` is **required** (idempotency key per write).
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `session_id` | string | ✅ | Session id. |
+| `request_id` | string | ✅ | Idempotency key for this write. |
+| `session_version` | integer | ✅ | Version from latest `get_diagnostic` or prior response. |
+| `reopen` | boolean | | Reopen a paused session when supported. |
+| `response` | object | ✅ | Typed response (see below). |
+
+**`response` kinds**
+
+| `kind` | Use for |
+|--------|---------|
+| `observation` | Measurement or enum answer (`observation.type`: `number`, `enum`, `text`, …) |
+| `action_result` | Result of a pack action (`action_id`, `result`) |
+| `technician_assessment` | `probable`, `technician_confirmed`, `disagrees`, `inconclusive` |
+| `verification_result` | Post-repair verification |
+| `cannot_perform` | Technician cannot execute proposed action |
+| `repair_result` | Repair recorded |
+| `free_text` | Free-text note |
+
+**Example — numeric observation**
+
+```json
+{
+  "session_id": "sess_abc",
+  "request_id": "resp-uuid-2",
+  "session_version": 1,
+  "response": {
+    "kind": "observation",
+    "observation": {
+      "type": "number",
+      "quantity_id": "MES-TENSION-HPS",
+      "value": 2.1,
+      "unit": "bar"
+    }
+  }
+}
+```
+
+---
+
+### `close_diagnostic`
+
+Close the session. Verification is not required before close.
+
+`request_id` is **required** (idempotency key).
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `session_id` | string | ✅ | Session id. |
+| `request_id` | string | ✅ | Idempotency key for this close. |
+| `session_version` | integer | ✅ | Current session version. |
+| `reason` | string | | Optional close reason. |
+
+---
+
+### `get_diagnostic_summary`
+
+Deterministic technical summary derived from the session journal — suitable for export or ticket closure.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `session_id` | string | ✅ | Session id. |
+
+---
+
+### Public state enums (Harness Beta)
+
+| Field | Values |
+|-------|--------|
+| `engine_state` | `in_progress`, `probable`, `engine_confirmed`, `inconclusive`, `escalated`, `emergency` |
+| `technician_assessment.state` | `unset`, `probable`, `technician_confirmed`, `disagrees`, `inconclusive` |
+| `session_lifecycle` | `active`, `paused`, `closed` |
+| `fault_code.relation` | `confirme`, `oriente`, `etat`, `non_mappe` |

@@ -12,14 +12,29 @@ The hosted MCP server is **remote** (`https://mcp.askmarcel.app`). Publishing he
 1. Bump `version` in [`server.json`](../server.json).
 2. Keep `repository.url` = `https://github.com/askmarcel/AskMarcel-MCP`.
 3. Keep `icons[].src` pointing at `docs/assets/askmarcel-icon.png` on `main`.
-4. Re-publish to the official registry:
+4. Update README, `docs/tools.md`, CHANGELOG, and CI tool list if tools changed.
+5. Re-publish to the official registry:
    ```bash
    mcp-publisher login github
    mcp-publisher publish
    curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.askmarcel/mcphvac"
    ```
    A 401 `expired Registry JWT` means the GitHub session expired — login again. It is **not** an npm 401.
-5. Update the tool table in `README.md` and `docs/tools.md` if tools changed.
+6. Verify live manifest (runtime version may lag until WebApp deploy):
+   ```bash
+   curl -s https://mcp.askmarcel.app | jq '.version, .tool_count'
+   ```
+
+## Post-go-live (Harness Beta LIVE)
+
+After merging manifest `1.3.1-beta.1`:
+
+1. Push `main` to `github.com/askmarcel/AskMarcel-MCP`.
+2. Run `mcp-publisher publish` (or workflow_dispatch `publish-registry.yml`).
+3. Confirm Registry lists `1.3.1-beta.1`.
+4. Optionally sync runtime manifest version in AskMarcel WebApp (`MCP_SERVER_VERSION`) and redeploy MCP worker so `curl mcp.askmarcel.app` matches.
+
+B2B sales page for API/MCP integrations: https://askmarcel.app/fr/connecteurs
 
 ## Directory backlinks
 

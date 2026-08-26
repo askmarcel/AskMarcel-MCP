@@ -20,9 +20,20 @@ AskMarcel is a **remote, hosted MCP server** (Streamable HTTP). There is nothing
 
 - **Endpoint:** `https://mcp.askmarcel.app`
 - **Registry name:** `io.github.askmarcel/mcphvac`
+- **Manifest:** `1.3.1-beta.1` — **15 tools** live in production
 - **Docs & API key:** https://app.askmarcel.app/developers
 - **Reference:** https://app.askmarcel.app/developers/reference
+- **Marcel Inside (B2B API / MCP):** https://askmarcel.app/fr/connecteurs
 - **Free Developer tier:** 250 API calls / month
+
+---
+
+## Marcel Inside — branch it behind your bot
+
+Use AskMarcel as **Marcel Inside**: plug manufacturer-sourced HVAC knowledge behind your existing chatbot, voicebot, or agent — without rebuilding your stack. Compatible with ManyChat, ElevenLabs, Voiceflow, Intercom, Claude, ChatGPT, Gemini, and custom MCP clients.
+
+- **Sales & pilot:** https://askmarcel.app/fr/connecteurs (490€ pilot, Business 149€/mois HT)
+- **Developer sandbox:** free tier — 250 calls/month at https://app.askmarcel.app/developers
 
 ---
 
@@ -34,11 +45,27 @@ General-purpose LLMs guess at HVAC specifics — refrigerant charge, error-code 
 - Deterministic error-code lookup (not a guess)
 - Strict SKU provenance (`resolve_model`, `get_model_coverage`, `diagnose_v2`) — no family substitution
 - Sourced one-shot lookups (`diagnose`) and multi-turn guided troubleshooting for air-to-water heat pumps (`diagnose_guided`)
+- **LIVE Beta Harness sessions** — stateful diagnostic loop with manufacturer DB lookup at session start (`start_diagnostic` … `get_diagnostic_summary`)
 - FR / EN, focused on the European HVAC/RACH market
+
+### Harness session vs `diagnose_guided`
+
+| Surface | Use when | Quota |
+|---------|----------|-------|
+| **Harness session** (`start_diagnostic` …) | Multi-turn field diagnostic on **PAC Air/Eau** or **PAC Air/Air** with hypotheses, discriminating `next_action`, technician journal | **Once** at session creation |
+| **`diagnose_guided`** | Legacy guided loop for **PAC Air/Eau only** — server-sealed state via `continuation` | **Per turn** |
+| **`diagnose_v2`** | One-shot strict SKU lookup | Per successful call |
+| **`diagnose`** | One-shot lookup without SKU gate | Per successful call |
+
+Harness Beta is **live in production** (`DIAGNOSTIC_SESSIONS_PUBLIC=true`). At `start_diagnostic`, the server looks up error codes in `technical_error_codes` (manufacturer DB) and journals the result — not only pack fallback maps. Active packs: `pac_air_eau` and `pac_air_air` at **`0.0.1`** (mutable during Beta).
+
+---
 
 ## Tools
 
-The server exposes **10 tools**. Full reference in [`docs/tools.md`](./docs/tools.md).
+The server exposes **15 tools** (10 GA + 5 Beta Harness session). Full reference in [`docs/tools.md`](./docs/tools.md).
+
+### GA (10)
 
 | Tool | What it does |
 |------|--------------|
@@ -51,7 +78,21 @@ The server exposes **10 tools**. Full reference in [`docs/tools.md`](./docs/tool
 | `diagnose_v2` | Same lookup with **strict SKU provenance**. Abstains (`diagnostic: null`) if no approved exact-model manual exists. |
 | `resolve_model` | Resolve `brand` + `model` to a canonical SKU. Exact or alias only — never a series LIKE. |
 | `get_model_coverage` | Documentary flags for a resolved SKU: `exact_manual`, `error_code_covered`, `market_verified`. |
-| `diagnose_guided` | Multi-turn guided troubleshooting for **air-to-water heat pumps** (server-computed diagnostic state). |
+| `diagnose_guided` | Multi-turn guided troubleshooting for **air-to-water heat pumps** (legacy; quota per turn). |
+
+### Beta — Harness session (5)
+
+| Tool | What it does |
+|------|--------------|
+| `start_diagnostic` | Open a stateful Harness session. Manufacturer error-code lookup at start. Quota on creation. |
+| `get_diagnostic` | Read current session projection (`hypotheses`, `next_action`, fault code). |
+| `respond_to_diagnostic` | Append typed observation, measurement, or technician assessment. |
+| `close_diagnostic` | Close session with optional reason (verification not required). |
+| `get_diagnostic_summary` | Deterministic exportable summary from the session journal. |
+
+Stability: `beta` · `release_channel: beta` on responses · qualified HVAC professional required.
+
+---
 
 ## Quick start
 
@@ -87,6 +128,10 @@ Once connected, prompt naturally, e.g.:
 
 The agent calls `resolve_model` / `diagnose_v2` (or `get_error_code` / `diagnose`) and returns the cause, the fix steps, and the source manual page — or an explicit abstention when no exact manual exists.
 
+For a full field diagnostic loop on a heat pump, use `start_diagnostic` → `respond_to_diagnostic` → `close_diagnostic` (see skill [`hvac-harnais-session`](./skills/hvac-harnais-session)).
+
+---
+
 ## MCP vs Chat API
 
 AskMarcel exposes **two separate integration surfaces** — do not mix their protocols:
@@ -98,6 +143,8 @@ AskMarcel exposes **two separate integration surfaces** — do not mix their pro
 
 The MCP server does **not** use the AI SDK chat stream (`text-delta`, `data-*` parts). If you build a custom agent with the Vercel AI SDK, use MCP tools via JSON-RPC — not the web chat endpoint.
 
+---
+
 ## Authentication
 
 Two supported methods (details in [`docs/authentication.md`](./docs/authentication.md)):
@@ -106,6 +153,8 @@ Two supported methods (details in [`docs/authentication.md`](./docs/authenticati
 2. **OAuth 2.0:** discovery via
    `https://mcp.askmarcel.app/.well-known/oauth-protected-resource`
 
+---
+
 ## Claude Skills
 
 The [`skills/`](./skills) folder contains ready-to-use [Agent Skills](https://docs.claude.com) that wrap these tools into HVAC workflows:
@@ -113,19 +162,27 @@ The [`skills/`](./skills) folder contains ready-to-use [Agent Skills](https://do
 - [`hvac-error-lookup`](./skills/hvac-error-lookup) — turn a brand + error code into a sourced explanation and fix.
 - [`hvac-diagnostic`](./skills/hvac-diagnostic) — one-shot symptom lookup with citations (`diagnose`).
 - [`hvac-guided-diagnosis`](./skills/hvac-guided-diagnosis) — multi-turn guided troubleshooting for air-to-water heat pumps (`diagnose_guided`).
+- [`hvac-harnais-session`](./skills/hvac-harnais-session) — Beta Harness session loop (`start_diagnostic` … `close_diagnostic`).
+
+---
 
 ## REST API SDK
 
-For custom agents that call the REST API directly (not MCP), use the npm package [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) — includes `guidedTurn()` for `POST /v1/diagnostic/turn`, plus `resolveModel()` / `getModelCoverage()` / V2 diagnose.
+For custom agents that call the REST API directly (not MCP), use the npm package [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) — includes Harness session methods (`startDiagnosticSession`, `respondToDiagnosticSession`, …), `guidedTurn()` for `POST /v1/diagnostic/turn`, plus `resolveModel()` / `getModelCoverage()` / V2 diagnose.
+
+---
 
 ## Links
 
 - MCP endpoint — https://mcp.askmarcel.app
 - Developer portal & API key — https://app.askmarcel.app/developers
 - API reference — https://app.askmarcel.app/developers/reference
+- Marcel Inside (B2B) — https://askmarcel.app/fr/connecteurs
 - Templates — https://app.askmarcel.app/templates
 - Official MCP Registry — `io.github.askmarcel/mcphvac`
 - Website — https://askmarcel.app
+
+---
 
 ## License
 
@@ -139,15 +196,21 @@ Code and content in this repository (documentation, examples, skills) are releas
 
 - **Endpoint :** `https://mcp.askmarcel.app`
 - **Nom registre :** `io.github.askmarcel/mcphvac`
+- **Manifeste :** `1.3.1-beta.1` — **15 outils** en production
 - **Doc & clé API :** https://app.askmarcel.app/developers
+- **Marcel Inside (B2B) :** https://askmarcel.app/fr/connecteurs
 - **Tier Developer gratuit :** 250 appels / mois
 - **Couverture :** 126 marques · 905 modèles · 400 000+ codes erreur indexés
 
-**10 outils :** `search_technical_docs`, `get_procedure`, `get_error_code`, `get_product_sheet`, `get_pdf_page_snapshot`, `diagnose` (lookup sourcé), `diagnose_v2` (même lookup, provenance SKU stricte — abstention si pas de manuel exact), `resolve_model` (SKU exact ou alias), `get_model_coverage` (flags documentaires), `diagnose_guided` (dépannage guidé PAC Air/Eau).
+**Marcel Inside** — branchez la base AskMarcel derrière votre chatbot, voicebot ou agent existant. Pilote 490€ · Business 149€/mois HT · tier Developer gratuit pour tester.
 
-**Skills :** lookup code erreur, diagnostic one-shot, diagnostic guidé PAC — voir [`skills/`](./skills).
+**15 outils :** 10 GA (`search_technical_docs`, `get_procedure`, `get_error_code`, `get_product_sheet`, `get_pdf_page_snapshot`, `diagnose`, `diagnose_v2`, `resolve_model`, `get_model_coverage`, `diagnose_guided`) + 5 session Harnais Beta (`start_diagnostic`, `get_diagnostic`, `respond_to_diagnostic`, `close_diagnostic`, `get_diagnostic_summary`).
 
-**SDK REST (npm) :** [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) pour intégrer l'API REST (`guidedTurn()` → `POST /v1/diagnostic/turn`).
+**Harnais Beta LIVE :** lookup DB fabricant (`technical_error_codes`) au `start_diagnostic`, packs `pac_air_eau` / `pac_air_air` **`0.0.1`**, quota **à la création** de session seulement. Distinct de `diagnose_guided` (guidé legacy PAC Air/Eau, quota par tour).
+
+**Skills :** lookup code erreur, diagnostic one-shot, guidé PAC, session Harnais — voir [`skills/`](./skills).
+
+**SDK REST (npm) :** [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) — sessions Harnais + `guidedTurn()` + API v2.
 
 **Connexion rapide :** créez une clé sur https://app.askmarcel.app/developers, puis utilisez une des configs du dossier [`examples/`](./examples) (Claude Desktop, Cursor, VS Code). Remplacez `YOUR_API_KEY` par votre clé.
 

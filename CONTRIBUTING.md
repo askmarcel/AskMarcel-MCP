@@ -20,7 +20,7 @@ You can contribute:
 
 ## Pull request checklist
 
-1. Keep tool names in sync across `README.md`, `docs/tools.md`, and any skills that reference them.
+1. Keep tool names in sync across `README.md`, `docs/tools.md`, and any skills that reference them (15 tools: 10 GA + 5 Harness session).
 2. Bump `version` in `server.json` for registry-visible changes.
 3. Add an entry to `CHANGELOG.md`.
 4. Ensure `examples/*.json` use `"type": "streamable-http"` where applicable.

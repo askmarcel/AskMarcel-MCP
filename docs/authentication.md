@@ -30,6 +30,8 @@ In an MCP client config:
 
 The free **Developer tier** includes 250 API calls / month.
 
+B2B integrations and pilot (Marcel Inside): https://askmarcel.app/fr/connecteurs · API keys: https://app.askmarcel.app/developers
+
 ## 2. OAuth 2.0
 
 For clients that support OAuth discovery (PKCE + Dynamic Client Registration), no key needs to be pasted — the client discovers the flow from the server's well-known metadata:

@@ -2,6 +2,23 @@
 
 All notable changes to this documentation repository and `server.json` manifest.
 
+## [1.3.1-beta.1] — 2026-08-26
+
+- **LIVE Harness Beta** documented: 15 tools in production (10 GA + 5 session tools)
+- Manufacturer DB lookup at `start_diagnostic` (`technical_error_codes`), packs `pac_air_eau` / `pac_air_air` at **`0.0.1`**
+- README: Marcel Inside section, https://askmarcel.app/fr/connecteurs, Harness vs `diagnose_guided` quota model
+- `docs/tools.md`: full parameter tables for all 5 session tools and public state enums
+- New Agent Skill: [`hvac-harnais-session`](./skills/hvac-harnais-session)
+- `server.json`: `websiteUrl` → connecteurs, description mentions 15 tools
+- CI validates all 15 tool names and Harness skill presence
+
+## [1.3.0-beta.1] — 2026-08-21
+
+- **Beta Harnais v2** (Lot 6) : 5 outils session (`start_diagnostic`, `respond_to_diagnostic`, `get_diagnostic`, `close_diagnostic`, `get_diagnostic_summary`) — stabilité `beta`, visibles dans `tools/list` uniquement si `DIAGNOSTIC_SESSIONS_PUBLIC=true`
+- Contrat session : `release_channel: beta`, `hypotheses[]` (0–3), `next_action` avec rôles discriminants et citations fail-closed
+- Familles : PAC Air/Eau `1.0.0`, PAC Air/Air `0.2.0` (figé sur le chemin session)
+- Publication Registry **après** flip du flag public (manifeste live = 15 outils si flag on)
+
 ## [1.2.0] — 2026-08-20
 
 - Document **10 live tools** (was 7): add `diagnose_v2`, `resolve_model`, `get_model_coverage`
