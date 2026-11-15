@@ -2,6 +2,20 @@
 
 All notable changes to this documentation repository and `server.json` manifest.
 
+## [1.4.0-beta.1] — 2026-11-15
+
+- **Breaking:** the server exposes **7 tools** (was 15), one list, no flag. Removed without alias: `search_technical_docs`, `get_procedure`, `get_error_code`, `get_product_sheet`, `get_pdf_page_snapshot`, `diagnose`, `diagnose_v2`, `resolve_model`, `get_model_coverage`, `diagnose_guided`, `get_diagnostic_summary`. Migration table in `docs/tools.md`
+- New GA tools: `resolve_equipment` (equipment + coverage), `lookup_fault` (sourced lookup: `found`, `no_exact_source`, `model_ambiguous`, `equipment_required`, `emergency`), `get_source` (procedure or cited PDF page by `provenance_token` only)
+- Safety: a reported danger (CO, gas, high voltage…) returns `emergency` before any search
+- Access units: only `lookup_fault` with a served source consumes 1 unit; abstention, emergency, equipment resolution and sources cost 0; idempotent retries are not re-billed (10 minutes)
+- Honest annotations (`readOnlyHint` derived from behavior; `close_diagnostic` destructive); strict input schemas
+- `get_diagnostic` gains `include: "summary"` (replaces `get_diagnostic_summary`)
+- REST moved to `/v2` (`/v2/lookups`, `/v2/equipment/resolve`, `/v2/sources/{token}`, `/v2/diagnostic-sessions`); `/v1/*` lookup routes removed
+- OAuth scopes: `docs.read`, `diagnostics.read`, `diagnostics.write` (replace `catalog.read`, `pdf.read`, `diagnostic.run`)
+- Developer tier documented at 50 calls / month (live values in `/v2/pricing.json`)
+- Skills: `hvac-error-lookup` and `hvac-diagnostic` rewritten; `hvac-guided-diagnosis` removed; `hvac-harnais-session` updated
+- Registry manifest bumped to `1.4.0-beta.1` (publication is a separate manual step)
+
 ## [1.3.1-beta.1] — 2026-08-26
 
 - **LIVE Harness Beta** documented: 15 tools in production (10 GA + 5 session tools)

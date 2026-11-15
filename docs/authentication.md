@@ -28,7 +28,7 @@ In an MCP client config:
 }
 ```
 
-The free **Developer tier** includes 250 API calls / month.
+The free **Developer tier** includes 50 API calls / month (live values: https://api.askmarcel.app/v2/pricing.json).
 
 B2B integrations and pilot (Marcel Inside): https://askmarcel.app/fr/connecteurs · API keys: https://app.askmarcel.app/developers
 
@@ -40,6 +40,16 @@ For clients that support OAuth discovery (PKCE + Dynamic Client Registration), n
 |----------|-----|
 | Protected resource | `https://mcp.askmarcel.app/.well-known/oauth-protected-resource` |
 | Authorization server | `https://web.askmarcel.app/.well-known/oauth-authorization-server` |
+
+## Scopes
+
+| Scope | Gives access to |
+|-------|-----------------|
+| `docs.read` | `resolve_equipment`, `lookup_fault`, `get_source` |
+| `diagnostics.read` | `get_diagnostic` |
+| `diagnostics.write` | `start_diagnostic`, `respond_to_diagnostic`, `close_diagnostic` (implies read) |
+
+Publishable keys (`pk_*`) carry `docs.read` only. OAuth tokens issued before November 2026 keep `docs.read`; session tools need a new consent. The old scopes `catalog.read`, `pdf.read` and `diagnostic.run` no longer exist.
 
 ## Security notes
 

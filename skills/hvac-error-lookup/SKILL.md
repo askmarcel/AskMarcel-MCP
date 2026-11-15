@@ -1,37 +1,38 @@
 ---
 name: hvac-error-lookup
-description: Look up an HVAC error code and return its sourced meaning and fix. Use when a user gives a brand and an error/fault code (e.g. "Daikin U4", "Atlantic error 07") and wants to know what it means and how to clear it. Requires the AskMarcel MCP server (https://mcp.askmarcel.app).
+description: Look up an HVAC error code and return its sourced meaning and fix, or abstain. Use when a user gives a brand, a model and an error/fault code (e.g. "Daikin Altherma U4") and wants to know what it means. Stops on a reported danger. Requires the AskMarcel MCP server (https://mcp.askmarcel.app).
 ---
 
 # HVAC error-code lookup
 
-Turn a brand + error code into a documented explanation and remediation, citing the source manual.
+Turn a brand + model + error code into a documented explanation, citing the source manual page — or say plainly that no exact source exists.
 
 ## When to use
 
-The user mentions an equipment brand and a fault/error code shown on a unit or thermostat and asks what it means, why it happens, or how to fix it.
+The user mentions an equipment brand, a model and a fault/error code shown on a unit or thermostat and asks what it means or how to clear it.
 
 ## Prerequisites
 
-The **AskMarcel** MCP server must be connected (`https://mcp.askmarcel.app`, tools prefixed accordingly). If it is not, tell the user to add it — config at https://app.askmarcel.app/developers.
+The **AskMarcel** MCP server must be connected (`https://mcp.askmarcel.app`). If it is not, tell the user to add it — config at https://app.askmarcel.app/developers. Scope needed: `docs.read`.
 
 ## Steps
 
-1. **Extract** the `brand` and `error_code` from the request. Capture `model` if given.
-2. **Look up** the code deterministically:
-   - Call `get_error_code` with `{ brand, error_code, model? }`.
-3. If the result is thin or the code is model-specific, **enrich**:
-   - Call `search_technical_docs` with `{ query: "<brand> <error_code> cause and reset", brand, error_code }`.
-   - If a promising excerpt returns a `chunk_id`, call `get_procedure` for the full fix steps.
-4. **Answer** with:
-   - What the code means (cause).
-   - Ordered remediation steps.
-   - The **source** (manual name / page). Offer `get_pdf_page_snapshot` to show the exact page.
-5. **Never invent** a meaning. If AskMarcel has no entry for the code, say so and suggest `diagnose` from the symptom instead.
+1. **Extract** `brand`, `model` and `error_code`. If brand or model is missing, ask — do not guess.
+2. **Resolve** the equipment: `resolve_equipment { brand, model, error_code }`.
+   - `ambiguous` / `unknown`: ask ONE discriminating question (nameplate reference). Never confirm a model from a photo alone.
+3. **Look up**: `lookup_fault { brand, model, error_code }` (or `model_id` from step 2).
+4. **Branch on `status`**:
+   - `found` — answer with the cause and ordered steps, and the **source** (manual, page). Offer `get_source { provenance_token }` for the full procedure, or `{ provenance_token, view: "page" }` for the cited PDF page.
+   - `no_exact_source` / `model_ambiguous` — relay the abstention message. Do not interpret the code, do not propose parts.
+   - `equipment_required` — go back to step 2.
+   - `emergency` — **stop**. Relay the message. No further tool call, no handling instruction.
+5. **Never invent** a meaning. Use manufacturer values only when `interpretation_allowed` is `true`.
+6. For an intervention that must be tracked (measures, repair, verification), offer a session: see [`hvac-harnais-session`](../hvac-harnais-session).
 
 ## Example
 
-> User: "Mitsubishi Electric showing E6, what do I do?"
+> User: "Mitsubishi Electric Ecodan PUHZ-W85 showing E6, what do I do?"
 
-- `get_error_code { brand: "Mitsubishi Electric", error_code: "E6" }`
-- Return: cause (indoor/outdoor communication fault), steps (check interconnect wiring, connectors, voltage…), and the cited manual page.
+- `resolve_equipment { brand: "Mitsubishi Electric", model: "PUHZ-W85", error_code: "E6" }`
+- `lookup_fault { brand: "Mitsubishi Electric", model: "PUHZ-W85", error_code: "E6" }`
+- Return: cause, steps and the cited manual page — or the abstention.

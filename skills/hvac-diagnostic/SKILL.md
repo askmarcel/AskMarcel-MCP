@@ -1,40 +1,26 @@
 ---
 name: hvac-diagnostic
-description: Run a sourced, symptom-based HVAC diagnosis. Use when a user describes a fault symptom on heating/cooling equipment (e.g. "heat pump not heating", "water flow fault", "compressor short-cycling") and wants a step-by-step diagnosis with citations. Requires the AskMarcel MCP server (https://mcp.askmarcel.app).
+description: One-shot sourced lookup from a symptom for an identified HVAC equipment, with citations, abstention and an emergency stop. Use when the user describes a symptom (no error code) and wants what the manufacturer documents. Requires the AskMarcel MCP server (https://mcp.askmarcel.app).
 ---
 
-# HVAC symptom diagnosis
+# HVAC symptom lookup
 
-Guide a technician from a described symptom to a ranked, sourced diagnosis with a confidence score.
+A one-shot, sourced answer from a symptom. It does not diagnose: it reports what the manufacturer documents for this equipment.
 
 ## When to use
 
-The user describes a behaviour or fault ("no hot water", "outdoor unit iced up", "défaut débit d'eau") rather than a specific error code, and wants to know the likely cause and next checks.
-
-## Prerequisites
-
-The **AskMarcel** MCP server must be connected (`https://mcp.askmarcel.app`). If not, point the user to https://app.askmarcel.app/developers.
+The user describes a symptom ("no heating", "water flow fault") on a known brand and model and wants documented causes or checks.
 
 ## Steps
 
-1. **Gather context**: symptom description, and if available `brand` and `model`. Ask once for brand/model if missing — it sharply improves accuracy.
-2. **Diagnose**:
-   - If you have a brand **and an exact SKU** (nameplate), call `diagnose_v2`. If `status` is not `found`, tell the technician there is no exact manual — do not invent a procedure from a family document.
-   - Otherwise call `diagnose` with `{ query: "<symptom>", brand?, model? }`.
-   - `diagnose` returns ranked causes, steps, a confidence score, and source citations. `diagnose_v2` uses the same shape with `status` and a nullable `diagnostic`.
-3. **Deepen** where needed:
-   - For any procedure referenced, call `get_procedure` with its `chunk_id`.
-   - If the diagnosis points to an error code, call `get_error_code` to confirm.
-   - For specs (refrigerant, pressures, tolerances), call `get_product_sheet` with `{ brand, model }`.
-4. **Present**:
-   - Most-likely cause first, with the confidence score.
-   - Ordered checks/actions.
-   - Sources (manual + page). Offer `get_pdf_page_snapshot` for the exact page.
-5. **Safety & honesty**: surface the confidence score. If low, say so and list what additional info (brand, model, measurements) would improve it. Never present an unsourced guess as fact.
+1. **Triage first.** If the user reports a danger (CO alarm, gas smell, burning smell, exposed high voltage, refrigerant leak), do not search: call `lookup_fault` anyway — it returns `emergency` — then relay the message and stop.
+2. `resolve_equipment { brand, model }`. If `ambiguous` / `unknown`, ask for the nameplate reference.
+3. `lookup_fault { brand, model, symptom }` (or `model_id`).
+4. **Branch on `status`**: `found` → answer with the cited source (offer `get_source`); `no_exact_source` / `model_ambiguous` → relay the abstention, do not guess; `equipment_required` → resolve first; `emergency` → stop.
+5. Every answer carries a next step: for a tracked intervention, move to [`hvac-harnais-session`](../hvac-harnais-session).
 
-## Example
+## Do not
 
-> User: "Atlantic Alfea heat pump, water flow fault, won't run."
-
-- `diagnose { query: "water flow fault", brand: "Atlantic", model: "Alfea Excellia" }`
-- Return ranked causes (circulator, air in circuit, flow switch, filter…), the checks in order, confidence score, and cited pages.
+- Present a documented cause as a confirmed diagnosis.
+- Substitute a family or series manual for an exact model.
+- Propose parts or manipulations on `no_exact_source`, `model_ambiguous` or `emergency`.
