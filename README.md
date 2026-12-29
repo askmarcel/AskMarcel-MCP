@@ -10,9 +10,9 @@
 
 <p align="center">
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.askmarcel/mcphvac"><img src="https://img.shields.io/badge/MCP_Registry-io.github.askmarcel%2Fmcphvac-blue" alt="MCP Registry"></a>
-  <a href="https://smithery.ai/servers/askmarcelapp/mcphvac"><img src="https://smithery.ai/badge/askmarcelapp/mcphvac" alt="smithery badge"></a>
+  <a href="https://glama.ai/mcp/connectors/io.github.askmarcel/mcphvac"><img src="https://glama.ai/mcp/connectors/io.github.askmarcel/mcphvac/badges/score.svg" alt="AskMarcel MCP connector on Glama"></a>
   <a href="https://mcp.askmarcel.app"><img src="https://img.shields.io/badge/transport-streamable--http-green" alt="Transport"></a>
-  <a href="https://app.askmarcel.app/developers"><img src="https://img.shields.io/badge/auth-OAuth_2.0_%2B_API_key-orange" alt="Auth"></a>
+  <a href="https://web.askmarcel.app/developers"><img src="https://img.shields.io/badge/auth-OAuth_2.0_%2B_API_key-orange" alt="Auth"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="License"></a>
 </p>
 
@@ -20,10 +20,11 @@ AskMarcel is a **remote, hosted MCP server** (Streamable HTTP). There is nothing
 
 - **Endpoint:** `https://mcp.askmarcel.app`
 - **Registry name:** `io.github.askmarcel/mcphvac`
-- **Manifest:** `1.3.0-beta.1` — **7 tools** live in production (3 GA + 4 Beta session tools)
-- **Docs & API key:** https://app.askmarcel.app/developers
-- **Reference:** https://app.askmarcel.app/developers/reference
-- **Marcel Inside (B2B API / MCP):** https://askmarcel.app/fr/connecteurs
+- **Tools:** **7** live in production (3 GA + 4 Beta session tools)
+- **Docs & API key:** https://web.askmarcel.app/developers
+- **Reference:** https://web.askmarcel.app/developers/reference
+- **HVAC API & MCP overview:** https://askmarcel.app/en/api
+- **Integration guides:** [Zendesk](https://askmarcel.app/en/api/docs/integrations/zendesk) · [ElevenLabs](https://askmarcel.app/en/api/docs/integrations/elevenlabs) · [ChatGPT](https://askmarcel.app/en/api/docs/integrations/chatgpt) · [Claude Desktop](https://askmarcel.app/en/api/docs/integrations/claude-desktop)
 - **Free Developer tier:** 50 API calls / month (live values: https://api.askmarcel.app/v2/pricing.json)
 
 > **Breaking change (November 2026).** The server went from 15 tools to 7, and REST moved to `/v2`. The old tool names (`diagnose`, `diagnose_v2`, `diagnose_guided`, `search_technical_docs`, `get_error_code`, `get_procedure`, `get_product_sheet`, `get_pdf_page_snapshot`, `resolve_model`, `get_model_coverage`, `get_diagnostic_summary`) are removed, with no alias. See the [migration table](./docs/tools.md#migrating-from-the-15-tool-server) and the [changelog](./CHANGELOG.md).
@@ -34,14 +35,14 @@ AskMarcel is a **remote, hosted MCP server** (Streamable HTTP). There is nothing
 
 Use AskMarcel as **Marcel Inside**: plug manufacturer-sourced HVAC knowledge behind your existing chatbot, voicebot, or agent — without rebuilding your stack. Compatible with ManyChat, ElevenLabs, Voiceflow, Intercom, Claude, ChatGPT, Gemini, and custom MCP clients.
 
-- **Sales & pilot:** https://askmarcel.app/fr/connecteurs
-- **Developer sandbox:** free tier at https://app.askmarcel.app/developers
+- **Sales & pilot:** https://askmarcel.app/en/contact
+- **Developer sandbox:** free tier at https://web.askmarcel.app/developers
 
 ---
 
 ## Why AskMarcel
 
-General-purpose LLMs guess at HVAC specifics — refrigerant charge, error-code meanings, wiring, fault trees. AskMarcel grounds every response in indexed manufacturer PDFs and returns the **source page**, so a field technician or an agent can trust and verify the answer. See [HVAC-Bench](https://askmarcel.app/fr/preuve) for the published benchmark.
+General-purpose LLMs guess at HVAC specifics — refrigerant charge, error-code meanings, wiring, fault trees. AskMarcel grounds every response in indexed manufacturer PDFs and returns the **source page**, so a field technician or an agent can trust and verify the answer.
 
 - 126 brands · 900+ models · 400,000+ error codes indexed
 - Deterministic error-code lookup (not a guess), tied to an **exact equipment** — no family substitution
@@ -92,7 +93,7 @@ Stability: `beta` · `release_channel: beta` on session responses · qualified H
 
 ### 1. Get an API key
 
-Create a free key at **https://app.askmarcel.app/developers**. The server also supports OAuth 2.0 (PKCE + Dynamic Client Registration) for clients that discover auth automatically. Session tools need the `diagnostics.*` scopes (see [authentication](./docs/authentication.md)).
+Create a free key at **https://web.askmarcel.app/developers**. The server also supports OAuth 2.0 (PKCE + Dynamic Client Registration) for clients that discover auth automatically. Session tools need the `diagnostics.*` scopes (see [authentication](./docs/authentication.md)).
 
 ### 2. Connect your MCP client
 
@@ -112,7 +113,7 @@ Ready-to-use configs live in [`examples/`](./examples). The general form for any
 }
 ```
 
-**Claude Desktop / Cursor / VS Code:** see the matching file in [`examples/`](./examples). Replace `YOUR_API_KEY` with your key.
+**Claude Desktop / Cursor / VS Code / ChatGPT / Zendesk / ElevenLabs:** see the matching file in [`examples/`](./examples). Replace `YOUR_API_KEY` with your key.
 
 ### 3. Ask a question
 
@@ -130,7 +131,7 @@ For a full field loop on a heat pump, use `start_diagnostic` → `respond_to_dia
 |---------|----------|----------|----------|
 | **MCP server** (this repo) | `https://mcp.askmarcel.app` | JSON-RPC Streamable HTTP (`tools/call`) | Connect Claude, Cursor, VS Code, or any MCP client |
 | **REST v2** | `https://api.askmarcel.app/v2` | JSON over HTTPS | `POST /v2/lookups`, `POST /v2/equipment/resolve`, `GET /v2/sources/{token}`, `/v2/diagnostic-sessions`. OpenAPI: `/v2/openapi.json` |
-| **Chat API** (web / mobile / extension) | `https://app.askmarcel.app/api/chat` | AI SDK v5 SSE | Full conversational UI — not for MCP clients |
+| **Chat API** (web / mobile / extension) | `https://web.askmarcel.app/api/chat` | AI SDK v5 SSE | Full conversational UI — not for MCP clients |
 
 The MCP server does **not** use the AI SDK chat stream. If you build a custom agent with the Vercel AI SDK, use MCP tools via JSON-RPC — not the web chat endpoint. The `/v1/*` REST routes are gone.
 
@@ -158,20 +159,23 @@ The [`skills/`](./skills) folder contains ready-to-use [Agent Skills](https://do
 
 ---
 
-## REST API SDK
+## Calling the REST API directly
 
-For custom agents that call the REST API directly (not MCP), use the npm package [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) or the Python client generated from the OpenAPI — both target `/v2` (lookups, equipment resolution, sources, diagnostic sessions).
+For custom agents that do not speak MCP, call REST v2 over HTTPS. The contract is published as OpenAPI: https://api.askmarcel.app/v2/openapi.json. A complete Node example (resolve, look up, write an internal note in Zendesk, escalate when no source exists) is in [`examples/zendesk-middleware.mjs`](./examples/zendesk-middleware.mjs).
 
 ---
 
 ## Links
 
 - MCP endpoint — https://mcp.askmarcel.app
-- Developer portal & API key — https://app.askmarcel.app/developers
-- API reference — https://app.askmarcel.app/developers/reference
+- Developer portal & API key — https://web.askmarcel.app/developers
+- API reference — https://web.askmarcel.app/developers/reference
 - OpenAPI — https://api.askmarcel.app/v2/openapi.json
-- Marcel Inside (B2B) — https://askmarcel.app/fr/connecteurs
+- HVAC API & MCP server — https://askmarcel.app/en/api · [en français](https://askmarcel.app/fr/api)
+- HVAC documentation directory — https://askmarcel.app/en/hvac-documentation-directory
+- White label for distributors — https://askmarcel.app/en/connectors
 - Official MCP Registry — `io.github.askmarcel/mcphvac`
+- Glama connector — https://glama.ai/mcp/connectors/io.github.askmarcel/mcphvac
 - Website — https://askmarcel.app
 
 ---
@@ -188,8 +192,8 @@ Code and content in this repository (documentation, examples, skills) are releas
 
 - **Endpoint :** `https://mcp.askmarcel.app`
 - **Nom registre :** `io.github.askmarcel/mcphvac`
-- **Manifeste :** `1.3.0-beta.1` — **7 outils** en production (3 GA + 4 session Beta)
-- **Doc & clé API :** https://app.askmarcel.app/developers
+- **Outils :** **7** en production (3 GA + 4 session Beta)
+- **Doc & clé API :** https://web.askmarcel.app/developers
 - **Marcel Inside (B2B) :** https://askmarcel.app/fr/connecteurs
 - **Tier Developer gratuit :** 50 appels / mois
 - **Couverture :** 126 marques · 900+ modèles · 400 000+ codes erreur indexés
@@ -204,9 +208,9 @@ Code and content in this repository (documentation, examples, skills) are releas
 
 **Skills :** lookup code erreur, lookup symptôme, session Beta — voir [`skills/`](./skills).
 
-**SDK REST :** [`@askmarcel/sdk`](https://www.npmjs.com/package/@askmarcel/sdk) (npm) et client Python généré depuis l'OpenAPI, sur `/v2`.
+**API REST v2 :** contrat OpenAPI sur https://api.askmarcel.app/v2/openapi.json, présentation sur https://askmarcel.app/fr/api, exemple Node complet dans [`examples/zendesk-middleware.mjs`](./examples/zendesk-middleware.mjs).
 
-**Connexion rapide :** créez une clé sur https://app.askmarcel.app/developers, puis utilisez une des configs du dossier [`examples/`](./examples). Remplacez `YOUR_API_KEY` par votre clé.
+**Connexion rapide :** créez une clé sur https://web.askmarcel.app/developers, puis utilisez une des configs du dossier [`examples/`](./examples). Remplacez `YOUR_API_KEY` par votre clé.
 
 **MCP vs Chat API :** ce dépôt documente le serveur MCP (JSON-RPC sur `mcp.askmarcel.app`). Le chat web/mobile utilise une API distincte (SSE AI SDK v5 sur `/api/chat`) — les deux protocoles ne sont pas interchangeables.
 

@@ -13,7 +13,7 @@ The user mentions an equipment brand, a model and a fault/error code shown on a 
 
 ## Prerequisites
 
-The **AskMarcel** MCP server must be connected (`https://mcp.askmarcel.app`). If it is not, tell the user to add it — config at https://app.askmarcel.app/developers. Scope needed: `docs.read`.
+The **AskMarcel** MCP server must be connected (`https://mcp.askmarcel.app`). If it is not, tell the user to add it — config at https://web.askmarcel.app/developers. Scope needed: `docs.read`.
 
 ## Steps
 

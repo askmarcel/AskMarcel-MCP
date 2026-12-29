@@ -10,7 +10,7 @@ Ready-to-use [Agent Skills](https://docs.claude.com) that wrap the AskMarcel MCP
 
 ## Requirement
 
-All skills call the **AskMarcel** MCP server at `https://mcp.askmarcel.app`. Connect it first (see the repo [`examples/`](../examples)) and get a free API key at https://app.askmarcel.app/developers.
+All skills call the **AskMarcel** MCP server at `https://mcp.askmarcel.app`. Connect it first (see the repo [`examples/`](../examples)) and get a free API key at https://web.askmarcel.app/developers.
 
 B2B integration and pilot: https://askmarcel.app/fr/connecteurs
 

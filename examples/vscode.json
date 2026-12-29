@@ -12,7 +12,7 @@
     {
       "id": "askmarcel_api_key",
       "type": "promptString",
-      "description": "AskMarcel API key (https://app.askmarcel.app/developers)",
+      "description": "AskMarcel API key (https://web.askmarcel.app/developers)",
       "password": true
     }
   ]

@@ -82,9 +82,9 @@ jobs:
           set -euo pipefail
           for url in \
             "https://mcp.askmarcel.app" \
-            "https://app.askmarcel.app/developers" \
-            "https://app.askmarcel.app/developers/reference" \
-            "https://askmarcel.app/fr/connecteurs"; do
+            "https://web.askmarcel.app/developers" \
+            "https://web.askmarcel.app/developers/reference" \
+            "https://askmarcel.app/en/api"; do
             code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$url")
             if [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
               echo "::error::URL $url returned HTTP $code"

@@ -2,6 +2,12 @@
 
 All notable changes to this documentation repository and `server.json` manifest.
 
+## Repository — 2026-12-29
+
+- Examples added: ChatGPT connector, Zendesk middleware (Node, no dependency), ElevenLabs agent tool
+- Developer portal links moved to `web.askmarcel.app`; `websiteUrl` in `server.json` set to https://askmarcel.app/en/api
+- README: removed the Smithery badge (listing gone) and the SDK section (REST v2 contract linked instead)
+
 ## [1.4.0-beta.1] — 2026-11-15
 
 - **Breaking:** the server exposes **7 tools** (was 15), one list, no flag. Removed without alias: `search_technical_docs`, `get_procedure`, `get_error_code`, `get_product_sheet`, `get_pdf_page_snapshot`, `diagnose`, `diagnose_v2`, `resolve_model`, `get_model_coverage`, `diagnose_guided`, `get_diagnostic_summary`. Migration table in `docs/tools.md`

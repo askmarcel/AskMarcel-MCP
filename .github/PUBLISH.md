@@ -38,8 +38,5 @@ B2B sales page for API/MCP integrations: https://askmarcel.app/fr/connecteurs
 
 ## Directory backlinks
 
-- **Smithery badge** (add to README once approved):
-  ```markdown
-  [![smithery badge](https://smithery.ai/badge/askmarcelapp/mcphvac)](https://smithery.ai/servers/askmarcelapp/mcphvac)
-  ```
-- **Glama** score badge — add after claiming the listing.
+- **Glama connector** (synced from the official registry): https://glama.ai/mcp/connectors/io.github.askmarcel/mcphvac
+- **Smithery**: listing gone (404 on 2026-12-29), do not add the badge back.

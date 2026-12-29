@@ -10,7 +10,7 @@ Live metadata (names, descriptions, tool count) is served at the root endpoint:
 curl https://mcp.askmarcel.app
 ```
 
-Full API reference: https://app.askmarcel.app/developers/reference · REST equivalents live under `https://api.askmarcel.app/v2`.
+Full API reference: https://web.askmarcel.app/developers/reference · REST equivalents live under `https://api.askmarcel.app/v2`.
 
 ## Scopes and access units
 

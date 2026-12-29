@@ -6,7 +6,7 @@ AskMarcel is a remote MCP server. Every request must be authenticated. Two metho
 
 The simplest method. Create a key on the developer portal:
 
-**https://app.askmarcel.app/developers**
+**https://web.askmarcel.app/developers**
 
 Send it as a Bearer token on every request:
 
@@ -30,7 +30,7 @@ In an MCP client config:
 
 The free **Developer tier** includes 50 API calls / month (live values: https://api.askmarcel.app/v2/pricing.json).
 
-B2B integrations and pilot (Marcel Inside): https://askmarcel.app/fr/connecteurs · API keys: https://app.askmarcel.app/developers
+B2B integrations and pilot (Marcel Inside): https://askmarcel.app/fr/connecteurs · API keys: https://web.askmarcel.app/developers
 
 ## 2. OAuth 2.0
 

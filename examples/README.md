@@ -1,6 +1,6 @@
 # Client configuration examples
 
-AskMarcel is a remote Streamable HTTP MCP server — no install required. Pick the file for your client, copy it into the right place, and replace `YOUR_API_KEY` with a key from https://app.askmarcel.app/developers.
+AskMarcel is a remote Streamable HTTP MCP server — no install required. Pick the file for your client, copy it into the right place, and replace `YOUR_API_KEY` with a key from https://web.askmarcel.app/developers.
 
 | Client | File | Config location |
 |--------|------|-----------------|
@@ -8,6 +8,9 @@ AskMarcel is a remote Streamable HTTP MCP server — no install required. Pick t
 | Cursor | [`cursor.json`](./cursor.json) | `~/.cursor/mcp.json` or project `.cursor/mcp.json` |
 | VS Code | [`vscode.json`](./vscode.json) | `.vscode/mcp.json` (prompts for the key, not stored in plain text) |
 | Generic MCP client | [`mcp.json`](./mcp.json) | wherever your client reads its MCP config |
+| ChatGPT | [`chatgpt.md`](./chatgpt.md) | Connector form (no file) |
+| ElevenLabs agent | [`elevenlabs-agent-tool.md`](./elevenlabs-agent-tool.md) | Agent tools (MCP or webhook) |
+| Zendesk | [`zendesk-middleware.mjs`](./zendesk-middleware.mjs) | Small Node server between Zendesk and REST v2 |
 
 ## Authentication
 
